@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Samsung BT Ultimate</title>
+<style>
+  :root { --bg: #0f1115; --card: #1a1d24; --accent: #3b82f6; --text: #f3f4f6; --sub: #9ca3af; --border: #2a2f3a; --ok: #10b981; --err: #ef4444; }
+  body { font-family: -apple-system, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 16px; padding-bottom: 40px; }
+  .header { display: flex; justify-content: space-between; align-items: flex-start; }
+  h1 { font-size: 20px; margin: 0 0 4px 0; }
+  .subtitle { font-size: 13px; color: var(--sub); margin-bottom: 12px; }
+  .lang-btn { background: #1f242d; border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .badge { font-size: 12px; padding: 4px 10px; border-radius: 20px; background: #1f242d; border: 1px solid var(--border); color: var(--text); }
+  .badge.ok { border-color: rgba(16,185,129,0.4); color: var(--ok); background: rgba(16,185,129,0.1); }
+  .badge.err { border-color: rgba(239,68,68,0.4); color: var(--err); background: rgba(239,68,68,0.1); }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; margin-bottom: 14px; }
+  .row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .row:last-child { border-bottom: none; padding-bottom: 2px; }
+  .row:first-child { padding-top: 2px; }
+  .title { font-size: 15px; font-weight: 500; }
+  .desc { font-size: 12px; color: var(--sub); margin-top: 2px; }
+  input[type="checkbox"] { width: 44px; height: 24px; appearance: none; background: #374151; border-radius: 12px; position: relative; outline: none; cursor: pointer; transition: 0.2s; flex-shrink: 0; margin-left: 12px; }
+  input[type="checkbox"]:checked { background: var(--accent); }
+  input[type="checkbox"]::before { content: ""; position: absolute; width: 18px; height: 18px; border-radius: 50%; background: #fff; top: 3px; left: 3px; transition: 0.2s; }
+  input[type="checkbox"]:checked::before { left: 23px; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); margin-top: 8px; }
+  .btn { width: 100%; background: var(--accent); color: #fff; border: none; border-radius: 12px; padding: 13px; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 6px; }
+  .btn.secondary { background: #262b36; color: var(--text); margin-top: 10px; }
+  .status { text-align: center; font-size: 12px; color: var(--ok); margin-top: 10px; min-height: 16px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>Samsung BT Ultimate</h1>
+    <div class="subtitle" data-i18n="sub"></div>
+  </div>
+  <button class="lang-btn" id="lang_toggle" onclick="toggleLang()">RU / EN</button>
+</div>
+
+<div class="badges">
+  <span class="badge" id="dev_info">...</span>
+  <span class="badge" id="patch_info">...</span>
+</div>
+
+<div class="card">
+  <div class="row">
+    <div><div class="title" data-i18n="le_t"></div><div class="desc" data-i18n="le_d"></div></div>
+    <input type="checkbox" id="le_audio">
+  </div>
+  <div class="row">
+    <div><div class="title" data-i18n="sbc_t"></div><div class="desc" data-i18n="sbc_d"></div></div>
+    <input type="checkbox" id="sbc_hd">
+  </div>
+  <div class="row">
+    <div><div class="title" data-i18n="swb_t"></div><div class="desc" data-i18n="swb_d"></div></div>
+    <input type="checkbox" id="swb_mic">
+  </div>
+  <div class="row">
+    <div><div class="title" data-i18n="vol_t"></div><div class="desc" data-i18n="vol_d"></div></div>
+    <input type="checkbox" id="bypass_vol">
+  </div>
+</div>
+
+<div class="card">
+  <div class="row">
+    <div><div class="title" data-i18n="mac_t"></div><div class="desc" data-i18n="mac_d"></div></div>
+    <input type="checkbox" id="per_dev_vol">
+  </div>
+  <div class="row">
+    <div><div class="title" data-i18n="st_t"></div><div class="desc" data-i18n="st_d"></div></div>
+    <input type="checkbox" id="keep_bt_state">
+  </div>
+  <div class="row" style="flex-direction: column; align-items: flex-start;">
+    <div style="display:flex; justify-content:space-between; width:100%;">
+      <span class="title" data-i18n="lim_t"></span>
+      <span class="title" id="max_a2dp_val" style="color:var(--accent);">5</span>
+    </div>
+    <div class="desc" data-i18n="lim_d"></div>
+    <input type="range" id="max_a2dp" min="2" max="5" value="5" oninput="document.getElementById('max_a2dp_val').innerText=this.value">
+  </div>
+</div>
+
+<button class="btn" data-i18n="btn_save" onclick="saveAndApply()"></button>
+<button class="btn secondary" data-i18n="btn_bt" onclick="restartBT()"></button>
+<div class="status" id="status"></div>
+<div style="text-align:center; font-size:11px; color:#6b7280; margin-top:24px; letter-spacing:0.5px;">DEVELOPED BY <strong style="color:#9ca3af;">ZVKLVDNXY</strong> • v1.0</div>
+<script>
+const MOD = "/data/adb/modules/universal_samsung_bt_fix";
+const CONF = `${MOD}/settings.conf`;
+const KEYS = ["le_audio", "sbc_hd", "swb_mic", "bypass_vol", "per_dev_vol", "keep_bt_state"];
+
+const I18N = {
+  ru: {
+    sub: "Универсальный патч и аудио-твики для One UI 5.0 – 8.5+",
+    le_t: "LE Audio и Auracast", le_d: "Кодек LC3 и вещание Auracast",
+    sbc_t: "SBC HD (высокий битрейт)", sbc_d: "Улучшает звук на старых гарнитурах",
+    swb_t: "Super Wideband (SWB)", swb_d: "Чистый микрофон при звонках",
+    vol_t: "Снять лимит громкости", vol_d: "Убирает сброс звука до 50%",
+    mac_t: "Громкость по наушникам", mac_d: "Отдельный уровень для каждого MAC",
+    st_t: "Сохранять статус Вкл/Выкл BT", st_d: "Не включать BT после перезагрузки",
+    lim_t: "Лимит аудиоустройств (A2DP)", lim_d: "Одновременные подключения (стандарт: 2)",
+    btn_save: "Сохранить и применить", btn_bt: "Перезапустить Bluetooth",
+    p_ok: "● Патч библиотеки активен", p_err: "● Библиотека не пропатчена",
+    s_saved: "Сохранено! Для LE Audio перезагрузите телефон.",
+    s_restarting: "Перезапуск Bluetooth...", s_restarted: "Bluetooth перезапущен."
+  },
+  en: {
+    sub: "Universal Bluetooth patch & audio tweaks for One UI 5.0 – 8.5+",
+    le_t: "LE Audio & Auracast", le_d: "Enable LC3 codec and Auracast broadcast",
+    sbc_t: "SBC HD (High Bitrate)", sbc_d: "Better audio quality on older headsets",
+    swb_t: "Super Wideband (SWB)", swb_d: "Clearer voice microphone during calls",
+    vol_t: "Bypass Safe Volume Limit", vol_d: "Prevents automatic volume drop to 50%",
+    mac_t: "Per-Device Headset Volume", mac_d: "Remember volume level for each MAC",
+    st_t: "Preserve BT Power State", st_d: "Keep BT off across reboots if turned off",
+    lim_t: "Max Audio Devices (A2DP)", lim_d: "Concurrent connections (default: 2)",
+    btn_save: "Save & Apply", btn_bt: "Restart Bluetooth",
+    p_ok: "● Library Patch Active", p_err: "● Library Not Patched",
+    s_saved: "Saved! Reboot your phone to apply LE Audio.",
+    s_restarting: "Restarting Bluetooth...", s_restarted: "Bluetooth restarted."
+  }
+};
+
+let lang = (navigator.language || "").toLowerCase().startsWith("ru") ? "ru" : "en";
+let patchedState = false;
+
+function applyLang() {
+  const dict = I18N[lang];
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const k = el.getAttribute("data-i18n");
+    if (dict[k]) el.innerText = dict[k];
+  });
+  const pBadge = document.getElementById("patch_info");
+  pBadge.innerText = patchedState ? dict.p_ok : dict.p_err;
+}
+
+function toggleLang() {
+  lang = (lang === "ru") ? "en" : "ru";
+  applyLang();
+}
+
+function runCmd(cmd) {
+  return new Promise((resolve) => {
+    if (typeof ksu !== "undefined" && ksu.exec) {
+      const cb = "cb_" + Date.now() + "_" + Math.floor(Math.random()*1000);
+      window[cb] = (code, stdout) => { delete window[cb]; resolve((stdout || "").trim()); };
+      ksu.exec(cmd, "{}", cb);
+    } else resolve("");
+  });
+}
+
+async function init() {
+  applyLang();
+  const model = await runCmd("getprop ro.product.model");
+  const oneui = await runCmd("getprop ro.build.version.oneui");
+  let verStr = "";
+  if (oneui && oneui.length >= 5) {
+    const major = parseInt(oneui.slice(0, -4), 10);
+    const minor = parseInt(oneui.slice(-4, -2), 10);
+    verStr = ` • One UI ${major}.${minor}`;
+  }
+  document.getElementById("dev_info").innerText = (model || "Samsung Galaxy") + verStr;
+
+  const isPatched = await runCmd(`[ -f "${MOD}/system/lib64/libbluetooth_jni.so" ] && echo "1" || echo "0"`);
+  patchedState = (isPatched === "1");
+  const pBadge = document.getElementById("patch_info");
+  pBadge.classList.add(patchedState ? "ok" : "err");
+  applyLang();
+
+  const txt = await runCmd(`cat ${CONF}`);
+  txt.split("\n").forEach(line => {
+    const [k, v] = line.trim().split("=");
+    if (!k) return;
+    if (k === "max_a2dp") {
+      document.getElementById("max_a2dp").value = v || 5;
+      document.getElementById("max_a2dp_val").innerText = v || 5;
+    } else if (KEYS.includes(k)) {
+      document.getElementById(k).checked = (v === "1");
+    }
+  });
+}
+
+async function saveAndApply() {
+  let lines = KEYS.map(k => `${k}=${document.getElementById(k).checked ? 1 : 0}`);
+  lines.push(`max_a2dp=${document.getElementById("max_a2dp").value}`);
+  const cmd = `cat << 'EOF' > ${CONF}\n${lines.join("\n")}\nEOF\nsh ${MOD}/apply_props.sh`;
+  await runCmd(cmd);
+  document.getElementById("status").innerText = I18N[lang].s_saved;
+}
+
+async function restartBT() {
+  document.getElementById("status").innerText = I18N[lang].s_restarting;
+  await runCmd("svc bluetooth disable && sleep 2 && svc bluetooth enable");
+  document.getElementById("status").innerText = I18N[lang].s_restarted;
+}
+
+init();
+</script>
+</body>
+</html>
