@@ -1,8 +1,6 @@
 # Samsung Bluetooth Ultimate (One UI 5.0 – 8.5+)
 
 `Version: v1.0` • `One UI: 5.0 – 8.5+` • `Root: Magisk | KernelSU | APatch`
-[![One UI](https://shields.io)](#)
-[![Root](https://shields.io)](#)
 
 **[EN] English** | **[RU] [Русская версия ниже](#-ru-русская-версия)**
 
